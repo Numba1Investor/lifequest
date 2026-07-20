@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#231a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LifeQuest">
+<title>LifeQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#231a13; --card:#2f241b; --card2:#3a2d21; --line:#4a3a2a;
+    --ink:#f4e9d8; --ink-soft:#c9b8a2; --ink-faint:#96856f;
+    --amber:#f0a84b; --amber-deep:#d98a2b; --sage:#9dbb8f; --rose:#e08e8e; --sky:#8fb3c9;
+    --radius:20px; --nav-h:64px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{overscroll-behavior:none;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Nunito',sans-serif; font-size:16px; line-height:1.5;
+       padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);}
+  .wrap{max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px 0;}
+  h1,h2,h3{font-family:'Fredoka',sans-serif; margin:0;}
+  button{font-family:inherit;}
+  .top{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .logo{display:flex; align-items:center; gap:10px;}
+  .logo .pups{font-size:30px; letter-spacing:-6px;}
+  .logo h1{font-size:23px; font-weight:600;}
+  .logo small{display:block; font-family:'Nunito'; font-weight:600; font-size:10.5px; color:var(--ink-faint); letter-spacing:1.5px; text-transform:uppercase;}
+  .bone-purse{background:var(--card); border:1px solid var(--line); border-radius:999px; padding:9px 15px; font-family:'Fredoka'; font-weight:600; font-size:18px; display:flex; gap:7px; align-items:center; cursor:pointer;}
+  .bone-purse .count{color:var(--amber);}
+  .greet{color:var(--ink-soft); font-size:14px; margin:2px 0 12px;}
+  .greet b{color:var(--ink);}
+  .streak{display:inline-flex; gap:6px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:800; color:var(--ink-soft); margin-bottom:14px;}
+  .screen{display:none;}
+  .screen.on{display:block; animation:fadeUp .18s ease;}
+  @keyframes fadeUp{from{opacity:.4; transform:translateY(6px)}to{opacity:1; transform:none}}
+  /* this-week banner */
+  .weekbar{background:linear-gradient(135deg,var(--card2),var(--card)); border:1.5px solid var(--amber-deep); border-radius:18px; padding:13px 15px; margin-bottom:16px;}
+  .weekbar .wk{font-size:11px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:var(--amber);}
+  .weekbar b{font-family:'Fredoka'; font-weight:500; font-size:16px; display:block; margin:1px 0 3px;}
+  .weekbar small{font-size:12px; color:var(--ink-soft); display:block; line-height:1.4;}
+  .weekbar .gate{color:var(--ink-faint); font-style:italic;}
+  .modes{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px;}
+  .mode{border:2px solid var(--line); background:var(--card); border-radius:16px; padding:13px 6px 11px; text-align:center; cursor:pointer; transition:transform .12s, border-color .15s; min-height:74px;}
+  .mode:active{transform:scale(.95);}
+  .mode .tag{width:22px; height:22px; border-radius:50%; margin:0 auto 6px;}
+  .mode[data-m="green"] .tag{background:var(--sage);}
+  .mode[data-m="yellow"] .tag{background:var(--amber);}
+  .mode[data-m="red"] .tag{background:var(--rose);}
+  .mode b{font-family:'Fredoka'; font-weight:500; font-size:14px; display:block;}
+  .mode small{font-size:10.5px; color:var(--ink-faint); line-height:1.25; display:block; margin-top:2px;}
+  .mode.on{border-color:var(--amber); background:var(--card2);}
+  .mode.on[data-m="green"]{border-color:var(--sage);}
+  .mode.on[data-m="red"]{border-color:var(--rose);}
+  .meter{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:15px 18px 13px; margin-bottom:16px;}
+  .meter .row{display:flex; justify-content:space-between; align-items:baseline;}
+  .meter h3{font-size:15px; font-weight:500; color:var(--ink-soft);}
+  .meter .next{font-size:12px; color:var(--ink-faint); font-weight:600;}
+  .paws{display:flex; gap:12px; justify-content:center; margin-top:10px; font-size:30px;}
+  .paw{filter:grayscale(1); opacity:.28; transform:scale(.92); transition:all .25s ease;}
+  .paw.fill{filter:none; opacity:1; transform:scale(1.08);}
+  .quests{display:flex; flex-direction:column; gap:12px;}
+  .quest{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; gap:14px; align-items:flex-start; cursor:pointer; transition:background .2s; user-select:none; -webkit-user-select:none;}
+  .quest:active{background:var(--card2);}
+  .quest.done{background:linear-gradient(135deg, var(--card2), var(--card)); border-color:#5a4830;}
+  .quest.done .qtext{opacity:.55; text-decoration:line-through; text-decoration-color:var(--amber); text-decoration-thickness:2px;}
+  .quest.bonus{border-style:dashed;}
+  .qcheck{flex:0 0 auto; width:50px; height:50px; border-radius:15px; border:2.5px solid var(--line); background:transparent; font-size:24px; color:transparent; display:flex; align-items:center; justify-content:center; transition:all .15s;}
+  .quest.done .qcheck{background:var(--amber); border-color:var(--amber); color:#3a2607;}
+  .qbody{flex:1; min-width:0;}
+  .qkind{font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;}
+  .qkind.growth{color:var(--sky);} .qkind.energy{color:var(--sage);} .qkind.joy{color:var(--rose);} .qkind.bonus{color:var(--amber);}
+  .qtext{font-size:15px; margin-top:2px;}
+  .qhint{font-size:12px; color:var(--ink-faint); margin-top:4px; font-style:italic;}
+  .rest-note{margin-top:14px; text-align:center; font-size:13px; color:var(--ink-soft); background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:11px 14px;}
+  .block-head{display:flex; justify-content:space-between; align-items:baseline; margin:6px 0 10px;}
+  .block-head h2{font-size:19px; font-weight:600;}
+  .block-head small{color:var(--ink-faint); font-size:12px; font-weight:700;}
+  .rate{font-size:12.5px; color:var(--ink-faint); margin:-2px 0 12px;}
+  .prize{background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:14px; display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+  .prize.grand{border-color:var(--amber-deep); background:linear-gradient(135deg,var(--card2),var(--card));}
+  .pname{flex:1; min-width:0; font-size:15px; font-weight:700;}
+  .pname small{display:block; font-weight:700; color:var(--ink-faint); font-size:12px;}
+  .pcost{font-family:'Fredoka'; color:var(--amber); font-size:16px; white-space:nowrap;}
+  .btn{font-family:'Fredoka'; font-weight:500; border:none; border-radius:13px; padding:12px 16px; font-size:14.5px; cursor:pointer; min-height:44px;}
+  .btn.buy{background:var(--amber); color:#3a2607;}
+  .btn.buy:disabled{background:var(--line); color:var(--ink-faint);}
+  .btn.ghost{background:transparent; color:var(--ink-soft); border:1.5px solid var(--line);}
+  .btn.full{width:100%;}
+  .btn.danger{background:transparent; color:var(--rose); border:1.5px solid var(--line);}
+  .editbar{display:flex; justify-content:flex-end; margin-bottom:10px;}
+  .prize .del{display:none;}
+  body.editing .prize .del{display:inline-flex;}
+  body.editing .prize .buy{display:none;}
+  .addprize{display:none; flex-direction:column; gap:9px; margin:6px 0 14px; background:var(--card); border:1.5px dashed var(--line); border-radius:18px; padding:14px;}
+  body.editing .addprize{display:flex;}
+  .addprize input{background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:12px 13px; font-family:'Nunito'; font-size:16px; width:100%;}
+  .addrow{display:flex; gap:9px;}
+  .addrow input{text-align:center;}
+  .badges{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .badge{background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:14px 10px; text-align:center; cursor:pointer; min-height:96px;}
+  .badge:active{background:var(--card2);}
+  .badge .bico{font-size:26px; filter:grayscale(1); opacity:.35;}
+  .badge b{display:block; font-size:12.5px; font-weight:800; margin-top:5px; color:var(--ink-soft);}
+  .badge small{font-size:10.5px; color:var(--ink-faint);}
+  .badge.won{border-color:var(--amber-deep); background:var(--card2);}
+  .badge.won .bico{filter:none; opacity:1;}
+  .badge.won b{color:var(--ink);}
+  .hist{font-size:13.5px; color:var(--ink-soft); padding-left:18px; margin:8px 0 0;}
+  .hist li{margin-bottom:6px;}
+  .subblock{margin-top:26px;}
+  .setcard{background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:15px; margin-bottom:12px;}
+  .setcard h3{font-size:15px; font-weight:500; margin-bottom:6px;}
+  .setcard p{font-size:12.5px; color:var(--ink-faint); margin:0 0 10px;}
+  .setcard p.tight{margin-bottom:4px;}
+  .setcard input{background:var(--card2); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:12px 13px; font-family:'Nunito'; font-size:16px; width:100%; margin-bottom:9px;}
+  .setrow{display:flex; gap:9px;}
+  .setrow .btn{flex:1;}
+  .guide{font-size:13px; color:var(--ink-soft); line-height:1.55;}
+  .guide b{color:var(--ink);}
+  .guide .gi{margin-bottom:9px;}
+  .syncdot{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--ink-faint); margin-right:6px;}
+  .syncdot.ok{background:var(--sage);} .syncdot.err{background:var(--rose);}
+  .nav{position:fixed; left:0; right:0; bottom:0; background:rgba(35,26,19,.96); backdrop-filter:blur(8px);
+       border-top:1px solid var(--line); display:flex; justify-content:space-around; z-index:40;
+       padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+  .navbtn{flex:1; max-width:140px; background:none; border:none; color:var(--ink-faint); text-align:center; cursor:pointer; padding:6px 0; border-radius:14px;}
+  .navbtn .nico{font-size:22px; display:block; filter:grayscale(1); opacity:.6;}
+  .navbtn span{font-size:11px; font-weight:800;}
+  .navbtn.on{color:var(--amber);}
+  .navbtn.on .nico{filter:none; opacity:1;}
+  .dlg{position:fixed; inset:0; background:rgba(20,13,8,.82); display:none; align-items:flex-end; justify-content:center; z-index:50; backdrop-filter:blur(3px);}
+  .dlg.show{display:flex;}
+  .dlg-card{background:var(--card2); border:1.5px solid var(--line); border-radius:26px 26px 0 0; padding:26px 22px calc(22px + env(safe-area-inset-bottom)); text-align:center; width:100%; max-width:520px;}
+  .dlg-card .big{font-size:54px;}
+  .dlg-card h2{font-size:21px; margin:6px 0 4px;}
+  .dlg-card.gold{border-color:var(--amber);} .dlg-card.gold h2{color:var(--amber);}
+  .dlg-card p{color:var(--ink-soft); font-size:14.5px; margin:0 0 18px;}
+  .dlg-card .setrow{margin-top:4px;}
+  @keyframes boneBounce{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-22px) rotate(-14deg)}60%{transform:translateY(0) rotate(8deg)}100%{transform:translateY(0) rotate(0)}}
+  .dlg-card .big{animation:boneBounce .9s ease 2;}
+  @media (prefers-reduced-motion: reduce){ .dlg-card .big{animation:none;} .paw,.mode{transition:none;} }
+  .toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px); transform:translateX(-50%); background:var(--card2); border:1px solid var(--line); color:var(--ink); padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .25s; z-index:60; max-width:88vw; text-align:center;}
+  .toast.show{opacity:1;}
+  .foot{text-align:center; margin:30px 0 8px; color:var(--ink-faint); font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">
+      <div class="pups">🐕🐶</div>
+      <div><h1>LifeQuest</h1><small>with Apollo &amp; Eze</small></div>
+    </div>
+    <div class="bone-purse" id="purse">🦴 <span class="count" id="boneCount">0</span></div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="screen on" id="scr-today">
+    <p class="greet" id="greet"></p>
+    <span class="streak" id="streak">🔥 day streak: 0</span>
+    <div class="weekbar" id="weekbar"></div>
+    <div class="modes" id="modes">
+      <div class="mode" data-m="green"><div class="tag"></div><b>Green</b><small>Full version</small></div>
+      <div class="mode" data-m="yellow"><div class="tag"></div><b>Yellow</b><small>10–20 min</small></div>
+      <div class="mode" data-m="red"><div class="tag"></div><b>Red</b><small>Rest counts</small></div>
+    </div>
+    <div class="meter">
+      <div class="row"><h3>Bone meter</h3><span class="next" id="meterTxt">5 checks = 1 bone</span></div>
+      <div class="paws" id="paws"></div>
+    </div>
+    <div class="quests" id="quests"></div>
+    <div class="rest-note" id="restNote" style="display:none;">
+      Red day. Water, food, sleep, gentle movement — choosing rest on purpose <b>is</b> the quest. Tap any card to bank the check. 💛
+    </div>
+  </div>
+
+  <!-- SHOP -->
+  <div class="screen" id="scr-shop">
+    <div class="block-head"><h2>🏪 Prize Shop</h2><small id="shopHint"></small></div>
+    <p class="rate">1 🦴 ≈ $40 of reward budget. Spend as you go, or bank toward the grand prize.</p>
+    <div class="editbar"><button class="btn ghost" id="editShop">Edit prizes</button></div>
+    <div class="addprize">
+      <input id="npName" placeholder="Prize name (Shu Ee picks!)">
+      <div class="addrow">
+        <input id="npUsd" type="number" inputmode="numeric" min="1" placeholder="Real $">
+        <input id="npCost" type="number" inputmode="numeric" min="1" placeholder="🦴 price">
+      </div>
+      <button class="btn buy full" id="npAdd">Add to shop</button>
+    </div>
+    <div id="prizeList"></div>
+    <div class="subblock">
+      <div class="block-head"><h2>📜 Redeemed</h2></div>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </div>
+
+  <!-- MORE -->
+  <div class="screen" id="scr-more">
+    <div class="block-head"><h2>🏅 Badge Cabinet</h2><small>each = +1 🦴</small></div>
+    <div class="badges" id="badges"></div>
+
+    <div class="subblock">
+      <div class="block-head"><h2>🧭 How the pieces fit</h2></div>
+      <div class="setcard guide">
+        <div class="gi"><b>This app — daily, ~1 minute.</b> Pick your energy mode, do the quests, tap them done. The Growth Quest already knows what week it is and shows the exact task from the 13-week roadmap. Bones accumulate; the Shop is where they become real rewards.</div>
+        <div class="gi"><b>The Excel workbook — Sundays only, ~15 min.</b> Type this week's checks, offers, replies, and revenue in the yellow cells (the app's bone purse shows lifetime checks — tap it). Log outreach and money as they happen if you want, or batch it Sunday. Answer the one drip question. Everything else calculates itself.</div>
+        <div class="gi"><b>The Word guide — read once,</b> then again at Week 4 (lane decision) and Week 13 (reset). It's the manual, not homework.</div>
+        <div class="gi"><b>Chris</b> hosts Session Zero, keeps score on Sundays if invited, builds what you approve — and never asks midweek whether you did your quests. The app nags gently; he doesn't.</div>
+      </div>
+    </div>
+
+    <div class="subblock">
+      <div class="block-head"><h2>⚙️ Backup &amp; Sync</h2><small id="syncState"><span class="syncdot"></span>local only</small></div>
+      <div class="setcard">
+        <h3>Server sync (optional)</h3>
+        <p>If Chris has set up the LifeQuest endpoint, paste it here once and your bones follow you across devices.</p>
+        <input id="syncUrl" placeholder="https://…/api/lifequest" autocapitalize="off" autocorrect="off">
+        <input id="syncKey" placeholder="Secret key" autocapitalize="off" autocorrect="off">
+        <div class="setrow">
+          <button class="btn buy" id="syncSave">Connect</button>
+          <button class="btn ghost" id="syncOff">Disconnect</button>
+        </div>
+      </div>
+      <div class="setcard">
+        <h3>Backup</h3>
+        <p>Copies all progress as text — paste it anywhere safe (Notes, a message to Chris). Restore pastes it back.</p>
+        <div class="setrow">
+          <button class="btn ghost" id="bakCopy">Copy backup</button>
+          <button class="btn ghost" id="bakPaste">Restore</button>
+        </div>
+      </div>
+    </div>
+    <p class="foot">70% is a strong week (20+ checks) · missed tasks disappear · rewards are gifts, never leverage.<br><span id="storeNote"></span></p>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="navbtn on" data-scr="today"><span class="nico">🐾</span><span>Today</span></button>
+  <button class="navbtn" data-scr="shop"><span class="nico">🏪</span><span>Shop</span></button>
+  <button class="navbtn" data-scr="more"><span class="nico">🏅</span><span>More</span></button>
+</nav>
+
+<div class="dlg" id="cele">
+  <div class="dlg-card gold">
+    <div class="big" id="celeIco">🦴</div>
+    <h2 id="celeTitle">Bone earned!</h2>
+    <p id="celeMsg"></p>
+    <button class="btn buy full" id="celeOk">To the vault!</button>
+  </div>
+</div>
+<div class="dlg" id="conf">
+  <div class="dlg-card">
+    <div class="big" id="confIco">🤔</div>
+    <h2 id="confTitle"></h2>
+    <p id="confMsg"></p>
+    <div class="setrow">
+      <button class="btn ghost" id="confNo">Not yet</button>
+      <button class="btn buy" id="confYes">Yes, do it</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const todayKey = () => new Date().toISOString().slice(0,10);
+  const yestKey = () => { const d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); };
+  const KEY = 'lifequest-state';
+
+  /* ======================= THE 13-WEEK ROADMAP (from the v4 workbook) ======================= */
+  const START = new Date(2026, 6, 20); // July 20, 2026 (Monday, Week 1)
+  const ROADMAP = [
+    {phase:'Set the Base', tue:'Answer the 10 launch questions with Chris; list your 10 warm contacts; write one positioning sentence. Job seed: 1 application or job chat.', thu:'Set up the Money Tracker and a business/job email folder. 30 minutes, done.', sat:'Observe one relevant business, job board, or competitor for 60–90 min. Just watch and take notes.', out:'Session Zero complete; baseline set.', gate:'Spending gate: $0–25, information only.'},
+    {phase:'Validate Stable Income', tue:'Send 3 targeted applications or pitches: hospitality SaaS CSM, recruiter/HR, hospitality VA, or admin roles.', thu:'Build one tailored resume + one outreach template with AI. She drives; Claude polishes.', sat:'Two warm conversations about what employers actually value right now.', out:'3 quality applications out the door.', gate:'Spending gate: $0–25 total so far.'},
+    {phase:'Validate Service Lane', tue:'Send 5 warm messages asking about admin, hiring, training, or turnover pain. Job seed: 1 application.', thu:'Draft one sample Ops Audit or Onboarding Checklist — one page, real venue in mind.', sat:'One real conversation or mock audit. Record their exact words.', out:'One sample deliverable exists.', gate:'Spending gate: $0–50 total so far.'},
+    {phase:'Validate Maker & DECIDE', tue:'Show 3 jewelry concepts or ask 2 venues about hosting an event. Job seed: 1 application.', thu:'Price a minimum viable offer. NO equipment purchases — that is the rule.', sat:'Visit a market/pop-up or make 3 prototypes from materials you already own.', out:'PRIMARY + backup lane chosen, by her, from evidence.', gate:'Spending gate: $100 maximum before the decision.'},
+    {phase:'Build Minimum Offer', tue:'Write the exact customer, problem, deliverable, price, and next step. Job seed: 1 application.', thu:'Build the one-page offer or role portfolio.', sat:'Test the offer with 3 real people. Watch their faces.', out:'One clear offer + one proof sample.', gate:'Spend only on committed tests.'},
+    {phase:'Deliver a Pilot', tue:'Book one free or discounted pilot, mock interview, or demo. Job seed: 1 application.', thu:'Prepare intake, checklist, and pricing for the pilot.', sat:'Deliver or rehearse the pilot. Capture before/after notes.', out:'First real delivery or interview rep.', gate:'No scale spending.'},
+    {phase:'Ask for Money', tue:'Make FIVE paid asks, proposals, or pre-order offers. Courage week. Job seed: 1 application.', thu:'Set up the invoice/payment path + one follow-up template.', sat:'Follow up on the asks or improve the proof sample.', out:'First paid offer sent.', gate:'Customer-required spending only.'},
+    {phase:'Refine', tue:'Follow up after 5 days; ask interested people why they hesitated. Job seed: 1 application.', thu:'Change ONE thing only: customer, offer, price, proof, or channel.', sat:'Second pilot, product test, or application batch.', out:'A better offer, built from evidence.', gate:'No new tools.'},
+    {phase:'Build Repeatability', tue:'Repeat the strongest outreach method — 5 targeted asks.', thu:'Turn delivery into a written checklist anyone could follow.', sat:'Complete paid work or your strongest interview prep.', out:'First repeatable process.', gate:'Spend from revenue where possible.'},
+    {phase:'Strengthen Proof', tue:'Request a testimonial, referral, or case-study permission.', thu:'Add before/after evidence to the portfolio.', sat:'Second paid delivery or strongest application push.', out:'One proof asset completed.', gate:'No advertising until the offer converts organically.'},
+    {phase:'Prepare Q4', tue:'Target seasonal and budget-cycle opportunities.', thu:'Prepare ONLY the next 30 days of material.', sat:'Batch what the next 30 days require. Nothing more.', out:'A simple Q4 plan.', gate:'No second business. Ever. (This quarter.)'},
+    {phase:'Decision Evidence', tue:'Use only the best-performing channel. No new channels.', thu:'Calculate revenue, hours, energy, and enjoyment. Honest numbers.', sat:'Final paid test, interview, event, or delivery.', out:'Continue / revise / pause / stop — decided from evidence.', gate:'No emotional spending.'},
+    {phase:'Celebrate & Reset', tue:'Send thank-yous and close every loop.', thu:'Organize materials; write the next 30-day plan.', sat:'Celebrate. Rest. Optional showcase — no required selling.', out:'Next-quarter plan + the GRAND PRIZE check.', gate:'Celebration spending only.'}
+  ];
+  function weekNum(){
+    const ms = Date.now() - START.getTime();
+    return Math.max(1, Math.min(13, Math.floor(ms / 604800000) + 1));
+  }
+  function preStart(){ return Date.now() < START.getTime(); }
+
+  /* ======================= DAILY QUESTS ======================= */
+  const GROWTH_GENERIC = {
+    green:'One supporting move for this week: a follow-up, prep for the next block, or 15 focused minutes on the roadmap task.',
+    yellow:'Two warm messages, or one tiny prep step for Tuesday/Thursday. Ten minutes counts.',
+    red:'Open the tracker, write one next move, and release the rest.'
+  };
+  const QUESTS = {
+    growth: {kind:'growth', label:'Growth Quest', hint:''},
+    energy: {kind:'energy', label:'Energy Quest', text:{
+      green:'Planned workout (Mon = Workout A, Wed = Workout B) or full movement goal, plus protein at two meals.',
+      yellow:'A short walk, or just the first two exercises. That\u2019s the whole quest.',
+      red:'Water, real food, and 2\u20135 minutes of gentle movement or a slow dog walk.'},
+      hint:'Walks with Apollo & Eze always count.'},
+    joy: {kind:'joy', label:'Joy / Calm Quest', text:{
+      green:'One genuinely enjoyable thing today — craft play, friend time, dog adventure, real rest.',
+      yellow:'Fifteen unhurried minutes of something that is only for fun.',
+      red:'Full-credit rest: cozy blanket, favorite show, early night. Deliberate recovery wins.'},
+      hint:'Friday evenings are protected. Fun is scored because it matters.'}
+  };
+  /* Bonus quest by day of week (Sun=0). Max one per day; reading gets its credit here. */
+  const BONUS = [
+    {t:'Sunday Reset: 15 minutes in the workbook — type this week\u2019s checks, offers, and revenue in the yellow cells; answer the one drip question.', h:'This is the ONLY required Excel time all week.'},
+    {t:'Read 5\u201310 minutes (\u224810 pages) of this phase\u2019s book. Timer ends, book closes.', h:'Weeks 1\u20134: Designing Your Life · Weeks 5\u20138: Atomic Habits.'},
+    {t:'Log tonight\u2019s outreach in the workbook — 6 columns, 2 minutes, exact words they used.', h:'Their exact words become your next offer.'},
+    {t:'Read 5\u201310 minutes (\u224810 pages). Apply nothing; just read.', h:'Reading is capped on purpose. Action outranks books.'},
+    {t:'Add one line to the Money Tracker — even a $0 week counts as knowing the number.', h:'Financial confidence is mostly knowing the number.'},
+    {t:'Protect the evening: no business, no tracking, no catch-up. Checking this box IS the quest.', h:'Rule 5. The most important checkbox in the app.'},
+    {t:'Add one photo or note to the Wins Garden — a brave ask, a finished thing, a good moment.', h:'Confidence is evidence, saved where you can reread it.'}
+  ];
+
+  const DEFAULT_PRIZES = [
+    {id:'p1', name:'Fancy coffee date',                usd:20,   cost:1},
+    {id:'p2', name:'Craft / creative supplies haul',   usd:80,   cost:2},
+    {id:'p3', name:'Nails',                            usd:120,  cost:3},
+    {id:'p4', name:'Dog day-trip + favorite dinner',   usd:160,  cost:4},
+    {id:'p5', name:'Massage or spa day',               usd:200,  cost:5},
+    {id:'p6', name:'Hair / beauty appointment',        usd:240,  cost:6},
+    {id:'p7', name:'GRAND PRIZE — her pick',           usd:1000, cost:25, grand:true}
+  ];
+  const BADGES = [
+    {id:'brave', ico:'🦁', name:'First Brave Ask', sub:'you asked'},
+    {id:'no', ico:'🛡️', name:'First No', sub:'a no still counts'},
+    {id:'yes', ico:'🎉', name:'First Yes', sub:'someone said yes'},
+    {id:'pilot', ico:'✈️', name:'First Interview / Pilot', sub:'real-world rep'},
+    {id:'dollar', ico:'💵', name:'First Dollar', sub:'it happened'},
+    {id:'recover', ico:'🌱', name:'Recovery Pro', sub:'rested on purpose'},
+    {id:'boundary', ico:'🚧', name:'Boundary Keeper', sub:'protected Friday'},
+    {id:'streak4', ico:'🔥', name:'Four-Week Streak', sub:'a month of votes'},
+    {id:'grad', ico:'🎓', name:'Operator Graduate', sub:'the 90 days'}
+  ];
+
+  /* storage adapter */
+  const store = {
+    mode:'memory', mem:null,
+    async init(){
+      if (window.storage && typeof window.storage.get === 'function'){ this.mode='claude'; return; }
+      try { localStorage.setItem('__lq','1'); localStorage.removeItem('__lq'); this.mode='local'; } catch(e){}
+    },
+    async get(){
+      try{
+        if(this.mode==='claude'){ const r = await window.storage.get(KEY); return r && r.value ? r.value : null; }
+        if(this.mode==='local'){ return localStorage.getItem(KEY); }
+      }catch(e){}
+      return this.mem;
+    },
+    async set(v){
+      try{
+        if(this.mode==='claude'){ await window.storage.set(KEY, v); return; }
+        if(this.mode==='local'){ localStorage.setItem(KEY, v); return; }
+      }catch(e){}
+      this.mem = v;
+    }
+  };
+
+  /* server sync — key travels in X-Api-Key header on GET (never the URL), body on PUT */
+  const sync = {
+    ok:false,
+    cfg(){ return (S && S.sync && S.sync.url) ? S.sync : null; },
+    async pull(){
+      const c = this.cfg(); if(!c) return null;
+      try{
+        const r = await fetch(c.url, {cache:'no-store', headers:{'X-Api-Key': c.key}});
+        if(r.status === 404){ this.ok = true; return null; }
+        if(!r.ok) throw 0;
+        this.ok = true; return await r.json();
+      }catch(e){ this.ok = false; return null; }
+    },
+    async push(){
+      const c = this.cfg(); if(!c) return;
+      try{
+        const r = await fetch(c.url, {method:'PUT', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({key:c.key, updatedAt:S.updatedAt, state:S})});
+        this.ok = r.ok;
+      }catch(e){ this.ok = false; }
+      paintSync();
+    }
+  };
+  function paintSync(){
+    const c = sync.cfg();
+    $('syncState').innerHTML = c
+      ? `<span class="syncdot ${sync.ok?'ok':'err'}"></span>${sync.ok?'synced':'sync error — saved locally'}`
+      : `<span class="syncdot"></span>local only`;
+  }
+
+  let S = null;
+  const fresh = () => ({
+    prizes: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
+    bones: 0, lifetime: 0, highWater: 0,
+    days: {}, badges: {}, history: [], sync:null, updatedAt: Date.now()
+  });
+
+  async function load(){
+    await store.init();
+    const raw = await store.get();
+    S = raw ? JSON.parse(raw) : fresh();
+    if(!S.updatedAt) S.updatedAt = Date.now();
+    const remote = await sync.pull();
+    if(remote && remote.state && remote.updatedAt > S.updatedAt){ S = remote.state; toast('Pulled latest from server'); }
+    $('storeNote').textContent = store.mode==='memory'
+      ? 'Heads up: saving unavailable here — progress resets on refresh.'
+      : 'Data saves on this device' + (sync.cfg() ? ' and syncs to your server.' : '.');
+    if(S.sync){ $('syncUrl').value = S.sync.url||''; $('syncKey').value = S.sync.key||''; }
+    paintSync(); render();
+  }
+  let pushT;
+  async function save(){
+    S.updatedAt = Date.now();
+    await store.set(JSON.stringify(S));
+    clearTimeout(pushT); pushT = setTimeout(()=>sync.push(), 600);
+  }
+
+  const day = () => { const k = todayKey(); if(!S.days[k]) S.days[k]={mode:'green',checks:{}}; return S.days[k]; };
+
+  function streak(){
+    let n=0; const d=new Date();
+    const has = k => { const dd=S.days[k]; return dd && Object.values(dd.checks).some(Boolean); };
+    if(!has(todayKey())) d.setDate(d.getDate()-1);
+    while(true){ const k=d.toISOString().slice(0,10); if(has(k)){n++; d.setDate(d.getDate()-1);} else break; }
+    return n;
+  }
+
+  function toggle(kind){
+    const dd = day(); const was = !!dd.checks[kind];
+    dd.checks[kind] = !was;
+    if(!was){
+      S.lifetime++;
+      if(S.lifetime > S.highWater){
+        S.highWater = S.lifetime;
+        if(S.highWater % 5 === 0){ S.bones++; celebrate('🦴','Bone earned!','Five checks banked. Apollo and Eze are doing the happy spin.'); }
+      }
+    } else { S.lifetime = Math.max(0, S.lifetime-1); }
+    save(); render();
+  }
+
+  let confCb = null;
+  function ask(ico,title,msg,cb){ $('confIco').textContent=ico; $('confTitle').textContent=title; $('confMsg').textContent=msg; confCb=cb; $('conf').classList.add('show'); }
+  $('confYes').onclick = ()=>{ $('conf').classList.remove('show'); if(confCb) confCb(); };
+  $('confNo').onclick = ()=> $('conf').classList.remove('show');
+
+  function redeem(id){
+    const p = S.prizes.find(x=>x.id===id); if(!p) return;
+    if(S.bones < p.cost){ toast('Not enough bones yet — keep questing 🐾'); return; }
+    ask('🎁','Redeem this prize?',`${p.name} (~$${p.usd}) for ${p.cost} 🦴.`, ()=>{
+      S.bones -= p.cost;
+      S.history.unshift({d: todayKey(), name: p.name, cost: p.cost, usd: p.usd});
+      save(); render();
+      celebrate('🎁','Prize redeemed!',`${p.name} — earned fair and square. Enjoy it completely.`);
+    });
+  }
+  function addPrize(){
+    const nm=$('npName').value.trim(); const ct=parseInt($('npCost').value,10);
+    const us=parseInt($('npUsd').value,10) || (ct? ct*40 : 0);
+    if(!nm || !ct || ct<1){ toast('Give the prize a name and a bone price'); return; }
+    S.prizes.push({id:'p'+Date.now(), name:nm, cost:ct, usd:us});
+    $('npName').value=''; $('npCost').value=''; $('npUsd').value='';
+    save(); render(); toast('Added to the shop');
+  }
+  function delPrize(id){
+    const p=S.prizes.find(x=>x.id===id);
+    ask('🗑️','Remove this prize?', p? p.name : '', ()=>{ S.prizes=S.prizes.filter(x=>x.id!==id); save(); render(); });
+  }
+  function toggleBadge(id){
+    const b = BADGES.find(x=>x.id===id);
+    if(S.badges[id]){
+      ask('🔒','Lock this badge again?','Its +1 bonus bone will be removed.', ()=>{ delete S.badges[id]; S.bones=Math.max(0,S.bones-1); save(); render(); });
+    } else {
+      ask(b.ico,'Unlock '+b.name+'?','It really happened? Then it pays +1 🦴.', ()=>{
+        S.badges[id]=todayKey(); S.bones++; save(); render();
+        celebrate(b.ico,'Badge unlocked!',`${b.name} — plus a bonus 🦴 for the vault. Courage pays.`);
+      });
+    }
+  }
+
+  function celebrate(ico,title,msg){ $('celeIco').textContent=ico; $('celeTitle').textContent=title; $('celeMsg').textContent=msg; $('cele').classList.add('show'); }
+  let toastT;
+  function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+
+  function growthToday(mode){
+    const wk = ROADMAP[weekNum()-1];
+    const dow = new Date().getDay(); // 0 Sun … 6 Sat
+    let task = null, tag = '';
+    if(dow===2){ task = wk.tue; tag = 'Tuesday · Customer Quest'; }
+    else if(dow===4){ task = wk.thu; tag = 'Thursday · Builder Quest'; }
+    else if(dow===6){ task = wk.sat; tag = 'Saturday · Adventure'; }
+    if(mode==='red') return {text: GROWTH_GENERIC.red, hint: tag || 'Recovery counts today.'};
+    if(!task) return {text: GROWTH_GENERIC[mode], hint: 'Big blocks are Tue / Thu / Sat — today is a light day.'};
+    if(mode==='yellow') return {text: 'Smallest slice (10\u201320 min) of: ' + task, hint: tag};
+    return {text: task, hint: tag};
+  }
+
+  function render(){
+    try { draw(); }
+    catch(err){
+      console.error('LifeQuest render error:', err);
+      toast('Display hiccup — your taps still work');
+    }
+  }
+
+  function draw(){
+    const dd = day();
+    const hr = new Date().getHours();
+    const hello = hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+    const yd = S.days[yestKey()] && Object.values(S.days[yestKey()].checks).some(Boolean);
+    const nudge = (!yd && Object.keys(S.days).length>1 && !Object.values(dd.checks).some(Boolean))
+      ? ' Never miss twice — one tiny check keeps the chain. 💛' : '';
+    $('greet').innerHTML = `${hello}, <b>Shu Ee</b>. Your pace, your mode.${nudge}`;
+    $('streak').textContent = `🔥 day streak: ${streak()}`;
+    /* week banner */
+    const wn = weekNum(); const wk = ROADMAP[wn-1];
+    $('weekbar').innerHTML = preStart()
+      ? `<span class="wk">Starts Monday, July 20</span><b>Session Zero first</b><small>One fun hour with Chris: the 10 questions, your prize menu, your grand prize, your theme song. Then Week 1 begins.</small>`
+      : `<span class="wk">Week ${wn} of 13</span><b>${wk.phase}</b><small>This week wins when: ${wk.out}</small><small class="gate">${wk.gate}</small>`;
+    document.querySelectorAll('.mode').forEach(el=> el.classList.toggle('on', el.dataset.m===dd.mode));
+    $('restNote').style.display = dd.mode==='red' ? 'block' : 'none';
+    $('boneCount').textContent = S.bones;
+    const shown = Math.min(S.lifetime, S.highWater) % 5;
+    $('meterTxt').textContent = `${5-shown} more check${5-shown===1?'':'s'} to the next bone`;
+    $('paws').innerHTML = [0,1,2,3,4].map(i=>`<span class="paw ${i<shown?'fill':''}">🐾</span>`).join('');
+    /* quest cards */
+    const g = growthToday(dd.mode);
+    const bonus = BONUS[new Date().getDay()];
+    const cards = [
+      {kind:'growth', label:'Growth Quest', cls:'growth', text:g.text, hint:g.hint},
+      {kind:'energy', label:'Energy Quest', cls:'energy', text:QUESTS.energy.text[dd.mode], hint:QUESTS.energy.hint},
+      {kind:'joy', label:'Joy / Calm Quest', cls:'joy', text:QUESTS.joy.text[dd.mode], hint:QUESTS.joy.hint},
+      {kind:'bonus', label:'Bonus Quest · +1 check', cls:'bonus', bonus:true,
+       text: dd.mode==='red' ? 'Optional today. Rest first; this will be here tomorrow.' : bonus.t,
+       hint: bonus.h}
+    ];
+    $('quests').innerHTML = cards.map(q=>{
+      const done = !!dd.checks[q.kind];
+      return `<div class="quest ${done?'done':''} ${q.bonus?'bonus':''}" data-q="${q.kind}" role="button" aria-pressed="${done}">
+        <div class="qcheck">✓</div>
+        <div class="qbody">
+          <div class="qkind ${q.cls}">${q.label}</div>
+          <div class="qtext">${q.text}</div>
+          <div class="qhint">${q.hint}</div>
+        </div></div>`;
+    }).join('');
+    /* no per-card handlers here — clicks are delegated once, below */
+    /* shop */
+    $('shopHint').textContent = `${S.bones} 🦴 to spend`;
+    $('prizeList').innerHTML = S.prizes.map(p=>`
+      <div class="prize ${p.grand?'grand':''}"><div class="pname">${p.grand?'👑 ':''}${p.name}<small>~$${p.usd}</small></div>
+        <div class="pcost">${p.cost} 🦴</div>
+        <button class="btn buy" data-buy="${p.id}" ${S.bones<p.cost?'disabled':''}>Redeem</button>
+        <button class="btn danger del" data-del="${p.id}">Remove</button></div>`).join('');
+    /* prize buttons are delegated too */
+    /* badges */
+    $('badges').innerHTML = BADGES.map(b=>{
+      const won = S.badges[b.id];
+      return `<div class="badge ${won?'won':''}" data-badge="${b.id}">
+        <div class="bico">${b.ico}</div><b>${b.name}</b>
+        <small>${won ? 'unlocked '+won : b.sub}</small></div>`;
+    }).join('');
+    /* badges delegated too */
+    $('hist').innerHTML = S.history.length
+      ? S.history.map(h=>`<li>${h.d} — <b>${h.name}</b> (${h.cost} 🦴 · ~$${h.usd||''})</li>`).join('')
+      : '<li style="color:var(--ink-faint)">Nothing yet — the vault is filling up.</li>';
+  }
+
+  /* ---- ONE delegated click listener for the whole app.
+     Attached once at startup; re-rendering the HTML can never break it. ---- */
+  document.addEventListener('click', (e) => {
+    if (!S) return;
+
+    const modeEl = e.target.closest('.mode');
+    if (modeEl){ day().mode = modeEl.dataset.m; save(); render(); return; }
+
+    const buyEl = e.target.closest('[data-buy]');
+    if (buyEl){ if(!buyEl.disabled) redeem(buyEl.dataset.buy); return; }
+
+    const delEl = e.target.closest('[data-del]');
+    if (delEl){ delPrize(delEl.dataset.del); return; }
+
+    const questEl = e.target.closest('.quest');
+    if (questEl){ toggle(questEl.dataset.q); return; }
+
+    const badgeEl = e.target.closest('[data-badge]');
+    if (badgeEl){ toggleBadge(badgeEl.dataset.badge); return; }
+
+    const navEl = e.target.closest('.navbtn');
+    if (navEl){
+      document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('on', x===navEl));
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+      $('scr-'+navEl.dataset.scr).classList.add('on');
+      window.scrollTo({top:0});
+      return;
+    }
+  });
+  $('editShop').onclick = ()=>{
+    document.body.classList.toggle('editing');
+    $('editShop').textContent = document.body.classList.contains('editing') ? 'Done' : 'Edit prizes';
+  };
+  $('npAdd').onclick = addPrize;
+  $('syncSave').onclick = async ()=>{
+    const url=$('syncUrl').value.trim(); const key=$('syncKey').value.trim();
+    if(!url || !key){ toast('Need both the URL and the secret key'); return; }
+    S.sync = {url, key};
+    const remote = await sync.pull();
+    if(remote && remote.state && remote.updatedAt > S.updatedAt){ const s=S.sync; S=remote.state; S.sync=s; }
+    await save(); paintSync(); render();
+    toast(sync.ok ? 'Connected — syncing 🦴' : 'Saved, but the server didn\u2019t answer yet');
+  };
+  $('syncOff').onclick = ()=>{ S.sync=null; save(); paintSync(); toast('Sync off — local only'); };
+  $('bakCopy').onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(JSON.stringify(S)); toast('Backup copied — paste it somewhere safe'); }
+    catch(e){ ask('📋','Copy manually', 'Clipboard blocked here. Long-press to select from the next screen.', ()=>{ prompt('Copy this backup:', JSON.stringify(S)); }); }
+  };
+  $('bakPaste').onclick = ()=>{
+    const raw = prompt('Paste your backup text:');
+    if(!raw) return;
+    try{ const s = JSON.parse(raw); if(!s.prizes || !s.days) throw 0; S = s; save(); render(); paintSync(); toast('Restored 🐾'); }
+    catch(e){ toast('That didn\u2019t look like a LifeQuest backup'); }
+  };
+  $('celeOk').onclick = ()=> $('cele').classList.remove('show');
+  $('purse').onclick = ()=> toast(`${S.bones} 🦴 in the vault · ${S.lifetime} lifetime checks`);
+
+  load();
+})();
+</script>
+</body>
+</html>
