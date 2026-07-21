@@ -199,6 +199,7 @@
   <!-- ============ TODAY ============ -->
   <div class="screen on" id="scr-today">
     <p class="greet" id="greet"></p>
+    <p id="qotd" style="font-size:12.5px; font-style:italic; color:var(--ink-faint); margin:-8px 0 10px;"></p>
     <span class="streak" id="streak">🔥 day streak: 0</span>
     <div class="weekbar" id="weekbar"></div>
     <div class="sunday" id="sundayCard" style="display:none;">
@@ -276,6 +277,7 @@
 
     <div class="subblock">
       <div class="block-head"><h2>📈 Progress</h2><small>checks count themselves</small></div>
+      <div id="dotCal" style="display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 14px;"></div>
       <table class="wtable"><thead><tr><th>Wk</th><th>Checks</th><th>Strong</th><th>Asks</th><th>Rev $</th></tr></thead><tbody id="wkRows"></tbody></table>
     </div>
   </div>
@@ -343,6 +345,12 @@
         <input id="setupName" placeholder="Your name">
         <label style="display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin:8px 0 4px;">I’m doing this because… (shown on your Today screen)</label>
         <input id="setupWhy" placeholder="one honest sentence, in your own words">
+        <label style="display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin:8px 0 4px;">In 90 days, I want to… (your intention, shown with the Grand Prize)</label>
+        <input id="setupGoal" placeholder="e.g. have my first paying customer, feel proud of my energy">
+        <label style="display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin:8px 0 4px;">Birthday (optional — so the app can celebrate you) · MM/DD</label>
+        <input id="setupBday" placeholder="MM/DD" maxlength="5">
+        <label style="display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin:8px 0 4px;">My opening ritual — “After I ___, I open LifeQuest”</label>
+        <input id="setupCue" placeholder="e.g. pour my morning coffee">
         <div id="setupQs"></div>
         <button class="btn buy full" id="setupSave">Save answers</button>
       </div>
@@ -371,7 +379,8 @@
           <button class="btn ghost" id="csvCopy">Copy CSV export</button>
         </div>
       </div>
-      <div class="setcard">
+      <details><summary>⚙️ Advanced: server sync</summary><div class="guide">
+      <div class="setcard" style="border:none;padding:0 0 14px;margin-bottom:0;">
         <h3>Server sync (optional)</h3>
         <p>If a sync endpoint has been set up for you, paste it here once and your bones follow you across devices.</p>
         <input id="syncUrl" placeholder="https://…/api/lifequest" autocapitalize="off" autocorrect="off">
@@ -381,6 +390,7 @@
           <button class="btn ghost" id="syncOff">Disconnect</button>
         </div>
       </div>
+      </div></details>
       <div class="setcard">
         <h3>Need a real break?</h3>
         <p>No shame, no penalty, no questions. Your bones and progress stay exactly as they are.</p>
@@ -455,12 +465,27 @@
       <label>Yeses</label><input id="rvYes" type="number" inputmode="numeric" min="0" placeholder="0">
       <label>Money earned this week ($)</label><input id="rvRev" type="number" inputmode="decimal" min="0" placeholder="0">
       <label>One win worth keeping</label><input id="rvWin" placeholder="Anything counts — even 'I rested on purpose'">
+      <label>One good thing you're grateful for (optional)</label><input id="rvGrat" placeholder="a person, a moment, a small mercy this week">
       <label id="rvDripLabel">This week's question</label><input id="rvDrip" placeholder="Your honest answer">
     </form>
     <div class="setrow">
       <button class="btn ghost" id="rvSkip">Later</button>
       <button class="btn buy" id="rvSave">Finish review ✓</button>
     </div>
+  </div>
+</div>
+<div class="dlg" id="stuck">
+  <div class="dlg-card">
+    <div class="big">🤝</div>
+    <h2>Stuck is normal. Which kind?</h2>
+    <div id="stuckOpts" style="margin-bottom:8px;">
+      <button class="btn ghost full" data-so="start" style="margin-bottom:8px;">I don’t know where to start</button>
+      <button class="btn ghost full" data-so="time" style="margin-bottom:8px;">I don’t have time today</button>
+      <button class="btn ghost full" data-so="scary" style="margin-bottom:8px;">It feels scary / awkward</button>
+      <button class="btn ghost full" data-so="confused" style="margin-bottom:8px;">I don’t understand the task</button>
+    </div>
+    <div class="helpbody" id="stuckBody" style="display:none;"></div>
+    <button class="btn buy full" id="stuckOk">Got it</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -560,6 +585,84 @@
       tiny:'Each entry takes about ten seconds. Tap any entry to remove it.'},
   };
 
+  const QUOTES = [
+    'Small steps taken today beat big plans made forever.',
+    'You don\u2019t rise to your goals \u2014 you fall to your systems. Build kind ones.',
+    'A 10-minute version still counts. It always counted.',
+    'Courage is a skill. Every ask is a rep.',
+    'Rest chosen on purpose is progress wearing pajamas.',
+    'You\u2019re not behind. You\u2019re exactly at the start of today.',
+    'Never miss twice. One tiny check restarts everything.',
+    'Done at 70% beats perfect at 0%.',
+    'The person you\u2019re becoming is built one honest checkbox at a time.',
+    'Starting is the win. Momentum handles the rest.',
+    'What looks like laziness is usually exhaustion. Pick your true color today.',
+    'A no means you asked. Asking is the whole skill.',
+    'Make it easy, make it small, make it today.',
+    'Your energy is not a character flaw. It\u2019s a weather report.',
+    'Joy is not a reward for finishing. It\u2019s part of the fuel.',
+    'Identity grows from evidence. Go make one small piece of evidence.',
+    'The plan bends so you don\u2019t break.',
+    'Two minutes of the real thing beats an hour of thinking about it.',
+    'Fear shrinks when the task does.',
+    'Nobody audits your Red days. Honesty is the high score.',
+    'Every warm message you send is a door you didn\u2019t have yesterday.',
+    'Missed yesterday? It already disappeared. Today is clean.',
+    'Consistency is just showing up in whatever size you have.',
+    'The prize is real. The person earning it is realer.',
+    'Protect your Friday. Empires can wait for Monday.',
+    'You are allowed to make this easier. That\u2019s the design.',
+    'One brave ask a week changes a year.',
+    'Keep the streak human.',
+    'Habits are the compound interest of becoming yourself.',
+    'Emotion wires the habit \u2014 so celebrate the tap, not just the prize.',
+    'Change the environment and the behavior follows for free.',
+    'Motivation is unreliable. Design is loyal.',
+    'What gets scheduled gets protected. Especially the fun.',
+    'Fresh start rules: any Monday, any morning, any minute.',
+    'Talk to yourself like someone you\u2019re rooting for.',
+    'The obstacle you name today can\u2019t ambush you tomorrow.',
+    'Less, but better. One thing, done kindly.',
+    'You don\u2019t need more willpower. You need a smaller first step.',
+    'Show up small enough that failing is harder than starting.',
+    'Direction beats speed. You\u2019re pointed the right way.',
+    'Hard is normal. Kind is faster.',
+    'Every check is a vote for the person you\u2019re becoming.'
+  ];
+  const STUCK = {
+    start: {t:'\ud83e\udded Don\u2019t know where to start', b:(ctx)=>`
+      <div class="why">Clarity beats motivation. Here\u2019s the exact first move:</div>
+      <ul>
+        <li><b>Physical first step:</b> open your messages app right now \u2014 don\u2019t write anything yet, just open it. Three seconds, done.</li>
+        <li><b>Then copy this message</b> and swap the blanks: \u201cHey ___! Random question \u2014 I\u2019m working on ${ctx.goal || 'a 90-day project to level things up'}. You came to mind. Could I ask you two quick questions this week?\u201d</li>
+        ${ctx.contacts ? `<li><b>Your own list from setup:</b> ${ctx.contacts} \u2014 pick the friendliest name and send it to them first.</li>` : `<li><b>Who to send it to:</b> the friendliest person you know who\u2019s connected to work, hiring, or buying. Warm beats cold, always.</li>`}
+      </ul>
+      <div class="tiny">\ud83d\udc9a Smallest version: send it to ONE person, then close the app. That\u2019s a full quest.</div>`},
+    time: {t:'\u23f1\ufe0f No time today', b:()=>`
+      <div class="why">Then today\u2019s quest is officially the small one \u2014 no penalty, full credit.</div>
+      <ul>
+        <li>Switch your color to <b>Yellow</b> up top \u2014 the task shrinks to 10\u201320 minutes automatically.</li>
+        <li>Or do the 2-minute version: open the thing, read it, write one sentence of a reply, stop.</li>
+        <li>Or prep instead of perform: put tomorrow\u2019s task where you\u2019ll trip over it (tab open, note on the counter).</li>
+      </ul>
+      <div class="tiny">\ud83d\udc9a Ten minutes done today beats ninety minutes planned for someday.</div>`},
+    scary: {t:'\ud83e\udd8b It feels scary or awkward', b:()=>`
+      <div class="why">That\u2019s not a stop sign \u2014 it\u2019s proof this one matters. Fear shrinks when the task does.</div>
+      <ul>
+        <li>Lower the stakes inside the message: \u201cNo pressure at all \u2014 totally fine if not!\u201d makes it easy for them AND you.</li>
+        <li>Remember: a <b>no pays the same as a yes</b> in courage. \u201cFirst No\u201d is a badge on purpose.</li>
+        <li>Do it scared, then log it in the Wins Garden immediately. The brave part is already done, whatever they answer.</li>
+      </ul>
+      <div class="tiny">\ud83d\udc9a Smallest version: write the message and save it as a draft. Sending can be tomorrow\u2019s 2-minute quest.</div>`},
+    confused: {t:'\ud83e\udd14 I don\u2019t understand the task', b:()=>`
+      <div class="why">Then the task failed, not you. Here\u2019s the plain version:</div>
+      <ul>
+        <li>Every Growth quest is one of three things: <b>talk to a person</b> (message, ask, apply), <b>make a thing</b> (a page, a sample, a list), or <b>look at something</b> (a job board, a market, your numbers).</li>
+        <li>Reread today\u2019s card, pick which of the three it is, and do the smallest unit of that.</li>
+        <li>Still unclear? Full credit alternative: write down what confused you and one question you\u2019d ask. Confusion named is confusion halved.</li>
+      </ul>
+      <div class="tiny">\ud83d\udc9a When in doubt: message one warm person. It\u2019s never the wrong quest.</div>`}
+  };
   const SETUP_QS = [
     'Which rewards genuinely excite you — and what is your GRAND $1,000 prize?',
     'What monthly reward budget feels right? (Suggestion: $100\u2013200 plus the grand prize)',
@@ -650,7 +753,7 @@
     bones:0, lifetime:0, highWater:0,
     days:{}, badges:{}, history:[],
     outreach:[], money:[], wins:[], weeks:{}, setup:{},
-    welcomed:false, paused:false, why:'', sync:null, updatedAt: Date.now()
+    welcomed:false, paused:false, why:'', goal:'', bday:'', bdayYear:0, cue:'', sync:null, updatedAt: Date.now()
   });
   const migrate = s => { const f=fresh(); for(const k in f) if(s[k]===undefined) s[k]=f[k];
     if(Array.isArray(s.prizes)){
@@ -705,6 +808,18 @@
     save(); render();
   }
 
+  function openStuck(){
+    $('stuckOpts').style.display='block';
+    $('stuckBody').style.display='none';
+    $('stuck').classList.add('show');
+  }
+  function pickStuck(key){
+    const s = STUCK[key]; if(!s) return;
+    const ctx = { goal: S.goal ? esc(S.goal) : '', contacts: (S.setup && S.setup[6]) ? esc(S.setup[6]) : '' };
+    $('stuckOpts').style.display='none';
+    $('stuckBody').innerHTML = `<div class="pickhead">${s.t}</div>` + s.b(ctx);
+    $('stuckBody').style.display='block';
+  }
   let confCb = null;
   function ask(ico,title,msg,cb){ $('confIco').textContent=ico; $('confTitle').textContent=title; $('confMsg').textContent=msg; confCb=cb; $('conf').classList.add('show'); }
   function showHelp(key){
@@ -773,17 +888,18 @@
     $('rvDripLabel').textContent = 'This week\u2019s question: ' + q;
     const w = S.weeks[reviewWk] || {};
     $('rvOffers').value=w.offers??''; $('rvReplies').value=w.replies??''; $('rvYes').value=w.yes??'';
-    $('rvRev').value=w.rev??''; $('rvWin').value=w.win??''; $('rvDrip').value=w.drip??'';
+    $('rvRev').value=w.rev??''; $('rvWin').value=w.win??''; $('rvDrip').value=w.drip??''; $('rvGrat').value=w.grat??'';
     $('review').classList.add('show');
   }
   function saveReview(){
     const wn = reviewWk;
     S.weeks[wn] = {
       offers:+($('rvOffers').value||0), replies:+($('rvReplies').value||0), yes:+($('rvYes').value||0),
-      rev:+($('rvRev').value||0), win:$('rvWin').value.trim(), drip:$('rvDrip').value.trim(),
+      rev:+($('rvRev').value||0), win:$('rvWin').value.trim(), drip:$('rvDrip').value.trim(), grat:$('rvGrat').value.trim(),
       checks: checksInWeek(wn), done: todayKey()
     };
     if($('rvWin').value.trim()) S.wins.unshift({d:todayKey(), t:$('rvWin').value.trim()});
+    if($('rvGrat').value.trim()) S.wins.unshift({d:todayKey(), t:'\ud83d\ude4f Grateful for: ' + $('rvGrat').value.trim()});
     if(new Date().getDay()===0 && !day().checks.bonus){ day().checks.bonus=true; S.lifetime++;
       if(S.lifetime>S.highWater){ S.highWater=S.lifetime; if(S.highWater%5===0){ S.bones++; } } }
     $('review').classList.remove('show');
@@ -826,9 +942,28 @@
     const hr = new Date().getHours();
     const hello = hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
     const yd = S.days[yestKey()] && Object.values(S.days[yestKey()].checks).some(Boolean);
-    const nudge = (!yd && Object.keys(S.days).length>1 && !Object.values(dd.checks).some(Boolean))
-      ? ' One tiny check keeps the chain — never miss twice. 💛' : '';
-    $('greet').innerHTML = `${hello}, <b>${esc(S.name)}</b>. Your pace, your mode.${nudge}`;
+    let gap=0; { const dgap=new Date(); dgap.setDate(dgap.getDate()-1);
+      while(gap<30){ const kg=dkey(dgap); const xg=S.days[kg];
+        if(xg && Object.values(xg.checks).some(Boolean)) break; gap++; dgap.setDate(dgap.getDate()-1); } }
+    const todayEmpty = !Object.values(dd.checks).some(Boolean);
+    const comeback = gap>=3 && todayEmpty && Object.keys(S.days).length>1;
+    const nudge = comeback ? '' : ((!yd && Object.keys(S.days).length>1 && todayEmpty)
+      ? ' One tiny check keeps the chain — never miss twice. 💛' : '');
+    const tnow = new Date();
+    const mmdd = String(tnow.getMonth()+1).padStart(2,'0') + '/' + String(tnow.getDate()).padStart(2,'0');
+    const isBday = S.bday && S.bday.replace('-','/').padStart(5,'0') === mmdd;
+    $('greet').innerHTML = isBday
+      ? `\ud83c\udf82 Happy birthday, <b>${esc(S.name)}</b>! The dogs are wearing party hats.${nudge}`
+      : comeback
+      ? `Welcome back, <b>${esc(S.name)}</b>. Hard stretches happen to everyone — being here again IS the win. The empty days already disappeared; one tiny check restarts everything. 💛`
+      : `${hello}, <b>${esc(S.name)}</b>. Your pace, your mode.${nudge}`;
+    if(isBday && S.bdayYear !== tnow.getFullYear()){
+      S.bdayYear = tnow.getFullYear(); S.bones++;
+      save();
+      celebrate('\ud83c\udf82','Happy birthday!','A gift bone from Apollo and Eze \u2014 no checks required today. Being you is the quest.');
+    }
+    const doy = Math.floor((tnow - new Date(tnow.getFullYear(),0,0)) / 86400000);
+    $('qotd').textContent = '\u201c' + QUOTES[doy % QUOTES.length] + '\u201d' + (S.cue ? '   \u00b7   \u26d3 after I ' + esc(S.cue) : '');
     $('streak').textContent = `🔥 day streak: ${streak()}`;
     const wn = weekNum(); const wk = ROADMAP[wn-1];
     $('weekbar').innerHTML = preStart()
@@ -857,6 +992,7 @@
           <div class="qkind ${q.cls}">${q.label}</div>
           <div class="qtext">${q.text}</div>
           <div class="qhint">${q.hint}</div>
+          ${q.kind==='growth' ? '<button class="helplink" data-stuck="1" style="margin-top:7px;">Need help? I\u2019m stuck \u2192</button>' : ''}
         </div><button class="qhelp" data-help="${q.kind}" aria-label="help">?</button></div>`;
     }).join('');
     $('stOffers').textContent = S.outreach.length;
@@ -873,6 +1009,16 @@
     $('wiList').innerHTML = S.wins.map((w,i)=>`<div class="logitem" data-log="wins" data-i="${i}">
       <div class="lmeta"><span>${w.d}</span><span>🌱</span></div>${esc(w.t)}</div>`).join('')
       || '<p style="color:var(--ink-faint);font-size:12.5px;">First step: plant one win from THIS week, however small. "I opened the app and started" absolutely counts.</p>';
+    let dots='';
+    for(let i=34;i>=0;i--){
+      const dcal=new Date(); dcal.setDate(dcal.getDate()-i);
+      const dd2=S.days[dkey(dcal)];
+      const n = dd2? Object.values(dd2.checks).filter(Boolean).length : 0;
+      const isRed = dd2 && dd2.mode==='red' && n>0;
+      const col = n===0 ? 'var(--line)' : isRed ? 'var(--rose)' : n>=3 ? 'var(--amber)' : 'var(--sage)';
+      dots += `<span title="${dkey(dcal)}: ${n} check${n===1?'':'s'}" style="width:13px;height:13px;border-radius:50%;background:${col};opacity:${n===0?'.45':'1'};"></span>`;
+    }
+    $('dotCal').innerHTML = dots + `<span style="flex-basis:100%;font-size:10.5px;color:var(--ink-faint);font-weight:800;">last 35 days \u00b7 green = showed up \u00b7 amber = 3+ checks \u00b7 rose = rest day honored \u00b7 quiet dots carry no guilt</span>`;
     const cur = preStart()? 0 : Math.min(13, Math.max(1, weekOf(Date.now())));
     let rows='';
     for(let n=1;n<=cur;n++){
@@ -886,7 +1032,7 @@
     const g = giftProgress();
     $('giftCard').innerHTML = g.done
       ? `<div class="pname">\ud83d\udc51 GRAND PRIZE UNLOCKED \u2014 $1,000<small>You finished the 90 days at ${g.pct}% with ${g.reviews} Sunday Resets. Claim it with your person. \ud83c\udf89</small></div>`
-      : `<div class="pname">\ud83d\udc51 Grand Prize \u2014 $1,000 completion gift<small>Not bought with bones. Finish the 90 days with 70%+ of your checks and 10 of 13 Sunday Resets \u2014 then it\u2019s yours, no strings.</small><small style="margin-top:4px;">Progress: <b style="color:var(--amber)">${g.pct}%</b> participation \u00b7 <b style="color:var(--amber)">${g.reviews}</b>/13 resets \u00b7 day ${g.daysElapsed} of 90</small></div>`;
+      : `<div class="pname">\ud83d\udc51 Grand Prize \u2014 $1,000 completion gift<small>Not bought with bones. Finish the 90 days with 70%+ of your checks and 10 of 13 Sunday Resets \u2014 then it\u2019s yours, no strings.</small><small style="margin-top:4px;">Progress: <b style="color:var(--amber)">${g.pct}%</b> participation \u00b7 <b style="color:var(--amber)">${g.reviews}</b>/13 resets \u00b7 day ${g.daysElapsed} of 90</small>${S.goal?`<small style="margin-top:4px;font-style:italic;">Your intention: \u201c${esc(S.goal)}\u201d</small>`:``}</div>`;
     $('shopHint').textContent = `${S.bones} 🦴 to spend`;
     $('prizeList').innerHTML = S.prizes.map(p=>`
       <div class="prize ${p.grand?'grand':''}"><div class="pname">${p.grand?'👑 ':''}${esc(p.name)}<small>~$${p.usd}</small></div>
@@ -907,6 +1053,9 @@
   function buildSetup(){
     $('setupName').value = S.name || '';
     $('setupWhy').value = S.why || '';
+    $('setupGoal').value = S.goal || '';
+    $('setupBday').value = S.bday || '';
+    $('setupCue').value = S.cue || '';
     $('setupQs').innerHTML = SETUP_QS.map((q,i)=>
       `<label style="display:block;font-size:12px;font-weight:800;color:var(--ink-soft);margin:8px 0 4px;">${i+1}. ${q}</label>
        <input class="setupA" data-qi="${i}" value="${esc(S.setup[i]||'')}" placeholder="Your answer">`).join('');
@@ -917,6 +1066,10 @@
     if (!S) return;
     const helpEl = e.target.closest('[data-help]');
     if (helpEl){ showHelp(helpEl.dataset.help); return; }
+    const stuckEl = e.target.closest('[data-stuck]');
+    if (stuckEl){ openStuck(); return; }
+    const soEl = e.target.closest('[data-so]');
+    if (soEl){ pickStuck(soEl.dataset.so); return; }
     const modeEl = e.target.closest('.mode');
     if (modeEl){ day().mode = modeEl.dataset.m; save(); render(); return; }
     const buyEl = e.target.closest('[data-buy]');
@@ -956,6 +1109,7 @@
     });
   };
   $('hOk').onclick = ()=> $('help').classList.remove('show');
+  $('stuckOk').onclick = ()=> $('stuck').classList.remove('show');
   $('confYes').onclick = ()=>{ $('conf').classList.remove('show'); if(confCb) confCb(); };
   $('confNo').onclick = ()=> $('conf').classList.remove('show');
   $('celeOk').onclick = ()=> $('cele').classList.remove('show');
@@ -994,6 +1148,9 @@
   $('setupSave').onclick = ()=>{
     const n = $('setupName').value.trim(); if(n) S.name = n;
     S.why = $('setupWhy').value.trim();
+    S.goal = $('setupGoal').value.trim();
+    S.bday = $('setupBday').value.trim();
+    S.cue = $('setupCue').value.trim();
     document.querySelectorAll('.setupA').forEach(inp=>{ S.setup[inp.dataset.qi]=inp.value; });
     save(); render(); toast('Setup saved ✓');
   };
